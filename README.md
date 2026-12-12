@@ -1,6 +1,6 @@
 # 家庭用電與環境預測（迴歸競賽）
 
-臺大 115-1「機器學習工程應用與技法」個人競賽 [ntu-115-1-ml-learning-tech-reg-game](https://www.kaggle.com/competitions/ntu-115-1-ml-learning-tech-reg-game)。用 200 戶住宅 1–9 月的半小時紀錄，預測第四季的室內溫度與冷氣、暖氣、風扇耗能。最終提交 S24 的 Public 加權 MAE 為 1.46556，較基準 1.87264 降低 21.7%。
+臺大 115-1「機器學習工程應用與技法」個人競賽 [ntu-115-1-ml-learning-tech-reg-game](https://www.kaggle.com/competitions/ntu-115-1-ml-learning-tech-reg-game)。用 200 戶住宅 1–9 月的半小時紀錄，預測第四季的室內溫度與冷氣、暖氣、風扇耗能。最終提交 S24 的 Public 加權 MAE 為 1.46556，較基準 1.87264 降低 21.7%。Private 排行榜最終為第 1 名（加權 MAE 1.54184）。
 
 | 內容 | 位置 |
 | --- | --- |
