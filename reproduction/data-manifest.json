@@ -1,0 +1,17 @@
+{
+  "competition": "ntu-115-1-ml-learning-tech-reg-game",
+  "files": {
+    "sample_submission.csv": {
+      "bytes": 21196863,
+      "sha256": "dd564e07497de883a31722cc56dfbc9cb891aa699f581b6f8b4cb718239f1286"
+    },
+    "test.csv": {
+      "bytes": 56103788,
+      "sha256": "27c0d6b88af42ab8b07f648c0bb8489eea3187073e359a6579348fcbfdf4a766"
+    },
+    "train.csv": {
+      "bytes": 109127420,
+      "sha256": "ed7dff7706a9702dac4f66efc5caf2a38c45e376022e16d9e22374d085741034"
+    }
+  }
+}

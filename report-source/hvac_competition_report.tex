@@ -1,0 +1,683 @@
+% !TeX program = xelatex
+% Short report (about 15-20 pages) condensed from hvac_competition_notes.tex.
+% Compile from this directory with: bash build.sh hvac_competition_report
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=21mm,bottom=21mm,left=22mm,right=22mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{fontspec,xeCJK}
+\setmainfont{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\setsansfont{lmroman10-regular.otf}[Path=fonts/,BoldFont=lmroman10-bold.otf]
+\setCJKmainfont{SourceHanSerifTC-Regular.otf}[Path=fonts/,BoldFont=SourceHanSerifTC-Bold.otf]
+\setCJKsansfont{SourceHanSerifTC-Regular.otf}[Path=fonts/,BoldFont=SourceHanSerifTC-Bold.otf]
+\setmonofont{lmmono10-regular.otf}
+\setCJKmonofont{SourceHanSerifTC-Regular.otf}[Path=fonts/,BoldFont=SourceHanSerifTC-Bold.otf]
+\usepackage{amsmath,amssymb,unicode-math}
+\setmathfont{latinmodern-math.otf}
+\usepackage{booktabs,tabularx,array,ragged2e,multirow,longtable}
+\usepackage{xcolor,graphicx,enumitem,titlesec,fancyhdr,lastpage}
+\usepackage{fancyvrb}
+\usepackage{flafter}   % a floating table never appears before the place where it is defined
+\usepackage[unicode,colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+\usepackage{xurl}
+\definecolor{accent}{HTML}{154E5A}
+\definecolor{muted}{HTML}{58636A}
+\definecolor{rulegray}{HTML}{CED4D7}
+\hypersetup{pdftitle={家庭用電與環境預測：競賽筆記報告},pdfauthor={陳鼎元},pdfsubject={實驗紀錄、最終方案與程式碼重現方式}}
+\urlstyle{tt}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\note}[1]{\par\smallskip{\small\color{muted}#1\par}}
+\newcommand{\pct}{\%}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\newcommand{\twolines}[2]{\begin{tabular}[t]{@{}r@{}}#1\\#2\end{tabular}}
+\newcounter{tbl}
+\newcommand{\tabletitle}[2]{\par\addvspace{7pt}\refstepcounter{tbl}\label{#1}\noindent{\small\textbf{表 \thetbl}\quad #2}\par\nopagebreak\vspace{1pt}}
+\newcommand{\lttitle}[3]{\multicolumn{#1}{@{}p{\linewidth}@{}}{\raggedright\refstepcounter{tbl}\label{#2}\textbf{表 \thetbl}\quad #3}\\[2pt]}
+\newcounter{fig}
+\newcommand{\figtitle}[2]{\refstepcounter{fig}\label{#1}\noindent{\small\textbf{圖 \thefig}\quad #2}\par}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3.5pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.16}
+\widowpenalty=10000
+\clubpenalty=10000
+% fill pages: a break before a heading or a list item is not preferred over a later break
+\makeatletter
+\@secpenalty=0
+\@beginparpenalty=0
+\@endparpenalty=0
+\@itempenalty=0
+\makeatother
+\renewcommand{\arraystretch}{1.2}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fill}
+\setlength{\LTpre}{8pt}
+\setlength{\LTpost}{6pt}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{15pt}{7pt}
+\titlespacing*{\subsection}{0pt}{9pt}{4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}家庭用電與環境預測}
+\fancyhead[R]{\small\color{muted}臺大 115-1 MLE}
+\fancyfoot[L]{\small\color{muted}競賽筆記報告\quad 2026-12-02}
+\fancyfoot[R]{\small\thepage\,/\,\pageref{LastPage}}
+\renewcommand{\headrulewidth}{.3pt}
+\renewcommand{\footrulewidth}{0pt}
+\begin{document}
+
+\thispagestyle{fancy}
+\begin{center}
+{\LARGE\bfseries\color{accent}家庭用電與環境預測：競賽筆記報告\par}
+\vspace{5pt}
+{機器學習工程應用與技法\quad 個人競賽（迴歸）\par}
+\end{center}
+\vspace{2pt}
+
+\noindent{\small\begin{tabularx}{\linewidth}{@{}L{36mm}Y@{}}
+\toprule
+項目 & 內容\\
+\midrule
+姓名／學號 & 陳鼎元／B13705020\\
+Kaggle 帳號／隊名 & \code{cdytim}／B13705020 陳鼎元\\
+競賽 & \code{ntu-115-1-ml-learning-tech-reg-game}\\
+成績（12 月 2 日） & Public \textbf{1.46556}，較基準 1.87264 降低 21.7\pct。Private 尚未公布。\\
+紀錄範圍 & 10 月 8 日至 12 月 2 日，累計 77 次提交\\
+\bottomrule
+\end{tabularx}}
+
+\section*{摘要}
+本報告記錄如何從半小時住宅資料預測室內溫度與冷氣、暖氣、風扇耗能。最終方案的 Public 加權 MAE 為 1.46556，較基準 1.87264 降低 21.7\pct。
+
+分數的下降來自三類作法，依時間先後為：
+\begin{enumerate}
+\item \textbf{以條件中位數對應 MAE。}分別建模零耗能、正值與風扇常見的 5、30 固定值，再從混合分布取中位數（1.873$\to$1.611）。
+\item \textbf{校正冬季外推偏差。}200 戶中有 134 戶缺少冬季標籤。用留出資料模擬外推誤差，再以第二階段模型校準預測，並加入設備運轉規則（1.611$\to$1.489）。
+\item \textbf{混合模型並平均多次擬合。}將神經網路與樹模型輸出的機率與分位數分別平均，再增加暖氣模型的擬合次數（1.489$\to$1.466）。
+\end{enumerate}
+四月、九月的向前驗證無法穩定辨識對第四季有效的改動。依住宅可用的冬季歷史設計驗證，更能反映測試條件（第 \ref{sec:valid} 節）。實驗紀錄、最終方案及程式碼重現方式分列於第 \ref{sec:log}、\ref{sec:solution}、\ref{sec:code} 節。
+
+\section{硬體規格}
+MacBook Pro，Apple M5 Pro（18 核心 CPU、20 核心 GPU），記憶體 48 GB。LightGBM 使用 CPU；神經網路以 PyTorch 的 MPS 後端在內建 GPU 上訓練。
+
+\section{軟體規格}
+macOS 27.0（arm64）、Python 3.12.14；NumPy 2.5.3、pandas 3.0.6、scikit-learn 1.9.1、SciPy 1.18.1、LightGBM 4.7.0、PyTorch 2.14.1。CatBoost 1.2.10 只用於沒有採用的比較實驗。全部套件的版本鎖定在 \code{requirements-lock.txt}。提交使用官方 Kaggle CLI；本文件以 Tectonic 0.17.0 編譯。
+
+\section{任務與資料檢查}\label{sec:data}
+\subsection{任務與評分}
+資料是 200 戶匿名住宅的半小時紀錄。輸入為住宅編號、排程、冷暖設定溫度與室外溫濕度，要同時預測室內溫度（°F）與冷氣、暖氣、風扇三種耗能。評分是各目標以原始單位計算的 MAE 的加權和，越低越好：
+\[
+S=0.4\operatorname{MAE}_{\rm temp}+0.2\left(\operatorname{MAE}_{\rm cool}+\operatorname{MAE}_{\rm heat}+\operatorname{MAE}_{\rm fan}\right).
+\]
+Public 與 Private 各占測試資料的一半，課程以 Private 排名。
+
+\subsection{資料檢查的結果}
+動手建模之前先檢查資料，下表的每一項後來都對應到一個作法。
+\tabletitle{tab:checks}{資料檢查}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{22mm}YL{58mm}@{}}
+\toprule
+項目 & 結果 & 對作法的影響\\
+\midrule
+期間與列數 & Train：2017-01-01 至 09-30，1,315,200 列。Test：10-01 至 12-31，883,200 列（200 戶 $\times$ 92 天 $\times$ 48 格）。 & 要預測的是訓練期之後的整個第四季。\\
+住宅加入時間 & 住宅逐月加入，一至九月累計 23、43、66、88、111、133、155、178、200 戶；最短的歷史只有 48 筆。 & 只有 66 戶有第一季（冬季）標籤；其餘 134 戶沒有，其中 112 戶五月以後才加入。\\
+季節差異 & 室外低於 50°F 的列，Train 占 8.3\pct、Test 占 40.8\pct；最低室外溫度由 2°F 延伸到 $-17$°F。 & 暖氣與低溫的外推是主要風險。\\
+暖氣標籤 & 67 戶在訓練期沒有任何正的暖氣標籤。 & 不能據此認定它們冬季不用暖氣。\\
+缺值 & 1,936 列的四個目標同時缺失。 & 逐目標排除，不把缺失當成零。\\
+目標的分布 & 三種耗能有大量的零，數值落在 0.25 的格點；風扇另外集中在 0、5、30。 & 以「零與正值」的混合分布建模；輸出取到格點。\\
+\bottomrule
+\end{tabularx}}\par\smallskip
+
+\subsection{競賽規則}
+只使用競賽頁面提供的檔案與由它們算出的特徵，沒有加入外部氣象或建築資料，也沒有嘗試辨識住宅、位置或資料來源。第 \ref{sec:solution} 節用到的「氣候常態值」只是競賽檔案中室外溫度欄位的彙總。
+
+\section{資料前處理與特徵}\label{sec:prep}
+\subsection{前處理}
+\begin{itemize}
+\item 每戶對齊到 30 分鐘格點。Train 與 Test 合併只是為了延續每戶輸入欄位（室外溫濕度、設定點、排程）的時間軸。
+\item 特徵不讀取任何目標欄位，也不使用目標的延遲值；標準化、類別字典等只由當次的訓練資料計算。
+\item 標籤缺失的列逐目標排除；輸入的缺值只用過去的值做有限的前向填補。
+\item \code{id} 不作為輸入。住宅編號在樹模型中是類別特徵，在神經網路中是 embedding；第二階段的修正模型則不含住宅編號，避免記住個別住宅。
+\end{itemize}
+
+\subsection{特徵}
+特徵分成六群（表 \ref{tab:features}），都只由題目提供的輸入欄位算出。其中三項需要說明。
+\begin{table}[!htb]
+\tabletitle{tab:features}{特徵群（基礎 58 欄，加上 47 欄歷史延伸與 36 欄熱動態，共 141 欄）}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{30mm}Y@{}}
+\toprule
+特徵群 & 內容與目的\\
+\midrule
+原始與日曆 & 住宅與排程類別、冷暖設定點、室外溫濕度、時刻、星期、日內與年度週期。\\
+負載差值 & 設定點的中點與差距、室外與設定點的差、冷暖需求、設定點反轉旗標。\\
+歷史輸入 & 室外溫濕度與設定點的延遲、差分、歷史均值、極值與指數移動平均，描述建築的熱慣性。\\
+排程與設定變動 & 排程切換、連續不變的時間、過去的排程占比、設定點持續時間與變動幅度。\\
+合成熱狀態 & 以室外溫度與冷暖設定點遞推的一階熱模型，作為特徵與室溫殘差的參考值（見下）。\\
+預熱欄位（暖氣） & 同一戶 $k$ 個半小時後的暖氣設定點與目前的差（$k=1,2,3,4,6,8$），以及未來 4 格與 8 格內的最大上升，共 8 欄。\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\textbf{年度欄位。}第四季落在訓練期（一至九月）沒有出現過的年度相位。年度 sin 在此只能外推，cos 則把第四季對應到形狀相近的第一季。最後的處理是：室溫與暖氣的樹模型不使用年度欄位，冷氣只保留 cos；風扇的模型維持原樣（移除後在四月與九月的驗證都變差）。
+
+\textbf{合成熱狀態。}令 $H_t,C_t$ 為暖氣與冷氣設定點，$O_t$ 為室外溫度，$s_{t-1}$ 為上一步的狀態：
+\[
+b_t=s_{t-1}+\bigl(1-e^{-1/\tau}\bigr)(O_t+g-s_{t-1}),\qquad
+s_t=b_t+0.7\max(H_t-b_t,0)-0.7\max(b_t-C_t,0).
+\]
+取 $\tau\in\{6,24,72\}$ 個半小時、$g\in\{0,5,10\}$，每組輸出四欄。它只是給模型參考的啟發式特徵，沒有用室溫標籤校正。室溫模型學的是相對於 $s_t$（$\tau=72$、$g=10$）的殘差 $y_{\rm temp}-s_t$，讓樹模型不必由原始欄位重新學習熱慣性。
+
+\textbf{預熱欄位。}恆溫器會在排定的設定點上升之前開始加熱，而設定點欄位在排程變更前仍記錄舊值。例如某戶在二月某日的設定點到 07:30 都是 64°F，暖氣卻從 05:30 起每半小時滿載運轉。測試期的設定點是題目提供的輸入，所以這 8 欄不需要任何標籤，只跨連續的半小時列計算。
+
+\section{驗證方式}\label{sec:valid}
+不使用隨機逐列切分：相鄰的半小時高度相關，而且任務本身要跨季節外推。驗證分成兩個階段。
+
+\textbf{第一階段（S01--S11）：向前驗證。}以四月（用一至三月擬合）與九月（用一至八月擬合）作為開發月份；配方固定後，再以其他向前月份（三月、八月，其後加上五月、七月）與「四至九月擬合、回頭預測二月」的冬季回溯確認。接受規則在讀分數之前固定：兩個開發月份都不退步、平均加權改善至少 0.001；確認月份至少四分之三改善、單月的退步不超過 0.01，後期再要求冬季回溯不退步。
+
+表 \ref{tab:targets} 是基準（S01）與 S02 在兩個確認月份的各目標 MAE。以原始單位計，耗能的誤差遠大於室溫：較冷的三月是風扇與暖氣，暖季的八月是風扇與冷氣。後續的工作因此集中在耗能的分布（S03--S11 全部是風扇）與寒季的暖氣。
+\begin{table}[!htb]
+\tabletitle{tab:targets}{向前驗證的各目標 MAE（三月以一至二月擬合，八月以一至七月擬合）}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}YR{24mm}R{24mm}R{24mm}R{24mm}@{}}
+\toprule
+目標 & 三月，S01 & 三月，S02 & 八月，S01 & 八月，S02\\
+\midrule
+室溫 & 1.0720 & 0.8788 & 0.9065 & 0.8154\\
+冷氣 & 0.8767 & 0.7599 & 3.6274 & 3.2233\\
+暖氣 & 2.0371 & 1.7976 & 0.0187 & 0.0170\\
+風扇 & 3.0097 & 2.7394 & 4.2866 & 3.8485\\
+\midrule
+加權總分 & 1.6135 & 1.4109 & 1.9491 & 1.7439\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\textbf{第二階段（S12 起）：對應測試條件的模擬。}向前驗證選不出在第四季有效的改動（見第 \ref{sec:findings} 節），因此改用表 \ref{tab:sims} 的五種模擬。它們都只使用訓練期的標籤，差別在把哪些列當成沒看過。第二階段模型一律以保留住宅（依住宅分折）評估。
+\begin{table}[!htb]
+\tabletitle{tab:sims}{五種離線模擬}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{19mm}L{66mm}Y@{}}
+\toprule
+名稱 & 被隱藏並預測的列 & 對應的測試條件\\
+\midrule
+第一季盲測 & 只用四至九月擬合，預測 66 戶的一至三月（143,923 列） & 沒有任何住宅的冬季可學，比實際嚴苛\\
+截短歷史 & 把這 66 戶分三折，輪流假設較晚加入，隱藏加入前的月份（367,555 列） & 沒有冬季標籤的 134 戶：別的住宅有冬季，自己沒有\\
+部分冬季 & 隱藏二月、隱藏一月，或隱藏一至二月（三種） & 有冬季標籤的 66 戶：看過自己的一部分冬季\\
+九月預演 & 只用一至八月擬合，預測 200 戶的九月（272,544 列） & 十月：距最後一個訓練月份一個月\\
+低溫留出 & 移除室外低於 30°F 的有標籤列，再預測它們（13,139 列） & 十二月比訓練期更冷的天氣\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\textbf{Public 的角色。}每項改動先以離線證據固定作法與數值，再提交確認；Public 變差的不採用。少數例外與由此產生的風險見第 \ref{sec:limits} 節。
+
+\section{實驗紀錄}\label{sec:log}
+77 次提交中，下列 S01--S24 是各階段刷新最佳的紀錄，以及一組離線通過但平台變差的對照（S06、S07）。表 \ref{tab:log1} 記錄方法與分數，表 \ref{tab:log2} 記錄離線驗證、分數變化與發現，表 \ref{tab:rejected} 是沒有採用但改變了後續方向的實驗。日期為台北時間。全部 77 筆的逐筆紀錄在專案資料夾的 \code{OPTIMIZATION.md} 與 \code{notes/source/submissions_20261202.csv}，各紀錄對應的提交檔見附錄。
+
+\begin{center}
+\includegraphics[width=\linewidth]{figures/public_score.pdf}
+\end{center}
+\vspace{-6pt}
+\figtitle{fig:score}{各紀錄的 Public 分數。S01（基準，1.87264）超出圖的範圍，沒有畫出。}
+
+{\small
+\begin{longtable}{@{}L{9mm}L{10mm}L{76mm}L{37mm}R{17mm}@{}}
+\lttitle{5}{tab:log1}{實驗方法與分數}
+\toprule
+紀錄 & 日期 & 變更 & 模型 & Public\\
+\midrule
+\endfirsthead
+\toprule
+紀錄 & 日期 & 變更 & 模型 & Public\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+S01 & 10-08 & 基準：原始欄位與日曆特徵，四個目標各訓練一個模型 & LightGBM（L1 損失） & 1.87264\\
+S02 & 10-08 & 特徵由 58 欄增為 141 欄（歷史輸入、排程變動、合成熱狀態）；室溫改學熱狀態的殘差，並加入各戶模型與神經網路；耗能改用 hurdle（是否運轉＋正值分位數），取混合分布的中位數；耗能取到 0.25 格點 & LightGBM 集成＋MLP & 1.65297\\
+S03 & 10-08 & 風扇：三狀態（0／中間值／30）分類器與中間值的五個分位數，與原風扇各半混合 & LightGBM 多類分類＋分位數 & 1.64240\\
+S04 & 10-11 & 風扇：三狀態成分的權重由 50\pct 提高到 75\pct & 同上，只重組預測 & 1.64171\\
+S05 & 10-11 & 風扇：中位數的分位數模型由 2000 輪延長到 4140 輪 & 同上 & 1.64135\\
+S06\newline S07 & 10-11 & 風扇：加大三狀態分類器（127 葉、255 分箱）；S07 再併入 S05 的延長 & 同上 & \twolines{1.64255}{1.64218}\\
+S08 & 10-11 & 風扇：四狀態（0／5／中間值／30），把 5 分鐘的定時循環獨立成一個狀態 & LightGBM 多類分類＋分位數 & 1.63132\\
+S09 & 10-15 & 風扇：兩個成分先混合成一個分布，再取中位數（原本是各自取中位數後平均） & 不重新訓練 & 1.62832\\
+S10 & 10-15 & 風扇：分類器加入半小時相位欄位 & LightGBM & 1.62705\\
+S11 & 10-15 & 風扇：以各戶的統計表，由冷暖氣的預測分布推導風扇分布，依該戶的訓練列數收縮後混入 & 階層統計表＋分布混合 & 1.61065\\
+S12 & 11-12 & 室溫：樹模型移除年度 sin／cos 欄位 & LightGBM & 1.60887\\
+S13 & 11-13 & 室溫：以「假裝沒看過冬季」的模擬量出外推誤差，訓練第二階段修正模型（不含住宅編號） & 小型 LightGBM（L1） & 1.58081\\
+S14 & 11-13 & 冷氣：年度欄位只保留 cos & LightGBM hurdle & 1.58009\\
+S15 & 11-14 & 暖氣：134 戶沒有冬季標籤的住宅，啟動機率以第二階段分類器重新校準 & LightGBM 二元分類 & 1.55445\\
+S16 & 11-17 & 合併上一輪分屬三個欄位的改善；冷氣在 hurdle 中位數為零時輸出零；風扇以新的冷暖氣機率重新推導 & 不重新訓練 & 1.53601\\
+S17 & 11-17 & 暖氣：五月以後才加入的 112 戶，校準後的 logit 再加 0.7 & 同上 & 1.52702\\
+S18 & 11-25 & 風扇：沒有冬季歷史的住宅，讓風扇跟隨暖氣（強制送風的規則） & 規則＋混合中位數 & 1.51079\\
+S19 & 11-26 & 室溫：修正模型改學「樹模型＋神經網路」混合值的誤差，並加下限（暖氣設定點 $-1$°F）；風扇規則依暖氣列的證據排除三戶 & 小型 LightGBM（L1） & 1.50858\\
+S20 & 11-27 & 十月暖氣：校準模型加入各戶的氣候常態值 & LightGBM 二元分類 & 1.50463\\
+S21 & 11-28 & 暖氣：加入 8 個預熱欄位，輪數改在冬季模擬上選。有冬季標籤的 66 戶：冬季室溫改用較寬的網路，風扇調整分類器輪數與條件層權重。兩戶風扇不運轉的住宅設為零 & LightGBM hurdle、MLP & 1.48889\\
+S22 & 11-30 & 十月的室溫、冷氣、風扇由單一網路改為多個網路的平均；134 戶的冬季室溫用四個網路；十月風扇分類器混入神經分類器 & 樹模型＋多個 MLP & 1.48041\\
+S23 & 12-01 & 新的神經 hurdle（輸出與樹模型相同的機率與分位數）與樹模型逐量混合：十月冷氣、全部暖氣；134 戶的冬季室溫用十個網路 & 樹模型 hurdle＋神經 hurdle & 1.47078\\
+S24 & 12-02 & 暖氣第一階段改為多次擬合的平均：神經 hurdle 由五個增為三十個，樹模型 hurdle 由一次增為六次擬合；模型、特徵與權重不變，風扇重新推導 & 同上，只增加擬合的次數 & \textbf{1.46556}\\
+\end{longtable}}
+
+{\small
+\begin{longtable}{@{}L{9mm}L{55mm}R{17mm}L{72mm}@{}}
+\lttitle{4}{tab:log2}{離線驗證、分數變化與發現（箭號左右為變更前後的 MAE；Public 差為相對前一個採用的紀錄，S05--S07 三個候選都相對於 S04）}
+\toprule
+紀錄 & 離線驗證 & Public 差 & 發現\\
+\midrule
+\endfirsthead
+\toprule
+紀錄 & 離線驗證 & Public 差 & 發現\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+S01 & 向前驗證的加權 MAE：三月 1.6135、八月 1.9491 & --- & 參考線。\\
+S02 & 三月 1.6135$\to$1.4109（$-12.6\pct$）；八月 1.9491$\to$1.7439（$-10.5\pct$） & $-0.21967$ & 最大的一步。改善來自特徵與「對準 MAE 的中位數」，不是換模型套件。耗能有大量的零，「機率 $\times$ 平均」對應的是平均數而不是 MAE。\\
+S03 & 風扇 MAE：三月 2.7394$\to$2.7257；八月 3.8485$\to$3.8043；二月回溯 2.6335$\to$2.5660 & $-0.01057$ & 風扇在 30 也有集中，要當成獨立的狀態。\\
+S04 & 四個向前月份的風扇 MAE 平均 $-0.0234$ & $-0.00069$ & 權重在讀取 Public 之前固定。\\
+S05 & 四個向前月份平均 $-0.0027$ & $-0.00036$ & 改善很小。\\
+S06\newline S07 & 四個向前月份平均 $-0.0223$，通過事前訂的門檻 & \twolines{$+0.00084$}{$+0.00047$} & 離線通過、平台變差，不採用。檢查後發現驗證月份的組成與第四季不同：八月的改善有 78\pct 來自新住宅與短歷史住宅。\\
+S08 & 風扇 MAE：三月 2.7251$\to$2.6608；八月 3.7682$\to$3.7271；第一季回溯 2.4984$\to$2.4650 & $-0.01003$ & 5 是另一個常見的固定值；獨立成狀態後各個月份都改善。\\
+S09 & 三月 2.6608$\to$2.6417；八月 3.7271$\to$3.7049；第一季回溯 2.4650$\to$2.4394 & $-0.00300$ & 「各自取中位數再平均」不等於「混合分布的中位數」。這一步不需要重新訓練。\\
+S10 & 四個向前月份有三個改善（平均 $-0.0174$）；第一季回溯 $-0.0040$ & $-0.00127$ & 相位欄位讓樹模型更容易表示整點與半點交替的運轉。\\
+S11 & 風扇 MAE：四月 2.1067$\to$2.0522；九月 3.2067$\to$3.1646；二月回溯 2.4564$\to$2.4277；第一季回溯 2.4354$\to$2.4183 & $-0.01640$ & 風扇與冷暖氣之間有各戶不同的固定關係。資料少的住宅要收縮回原分布：不收縮的版本在三月變差而拒用。\\
+S12 & 診斷：只用四至九月擬合再預測二月，室溫平均偏高 0.47°F & $-0.00178$ & 第四季的年度相位在訓練期沒有出現過。同一改動先前在四月、九月的驗證中一好一壞，沒有通過。\\
+S13 & 保留住宅：第一季盲測的室溫 MAE 0.8564$\to$0.7955 & $-0.02806$ & 模型由暖季外推到寒季有系統性的偏差，可以用模擬量出來再修正。\\
+S14 & 沒有對應的離線月份；全部移除年度欄位在平台是 $+0.00360$ & $-0.00072$ & cos 把第四季對應到形狀相近的第一季，可以保留；sin 則是外推。\\
+S15 & 保留住宅：暖氣 MAE 2.0364$\to$2.0034（模擬中平均預測機率 0.214，實際啟動率 0.276） & $-0.02564$ & 問題在啟動機率被低估，所以只校準機率；直接修正耗能的殘差反而變差（2.036$\to$2.055）。平台的改善遠大於模擬。\\
+S16 & 診斷：十二月有 13.5\pct 的列因神經網路的少量正值而不是零 & $-0.01844$ & 與神經網路混合時，要保留 hurdle 判定的零。\\
+S17 & 截短歷史模擬：方向為正，最佳位移約 0.4 & $-0.00899$ & 模擬指出方向，但低估幅度二至四倍。數值是在三個候選值之間依 Public 讀數選定的（第 \ref{sec:limits} 節）。\\
+S18 & 一致性診斷：預測暖氣啟動的列中風扇為零的比例，有冬季標籤的住宅 3\pct，沒有冬季歷史的住宅 13--37\pct & $-0.01623$ & 含住宅編號的風扇分類器只看過這些住宅的夏季。比較兩群住宅在相同條件下的預測，能找到模擬看不到的問題。\\
+S19 & 保留住宅的室溫 MAE：截短歷史 0.9615$\to$0.9125；盲測 0.7960$\to$0.7846 & $-0.00221$ & 樹模型偏高、神經網路偏低，修正模型要對兩者的混合值學。平台只反映模擬的六分之一。\\
+S20 & 保留住宅的暖氣 MAE：九月預演 0.148$\to$0.083；被隱藏的四月 1.251$\to$1.105 & $-0.00395$ & 由第一季學到的校準用在過渡月份會高估，因為模型不知道住宅所在的氣候。\\
+S21 & 暖氣 MAE：隱藏二月 1.918$\to$1.877；截短歷史的一至三月 2.274$\to$2.231 & $-0.01574$ & 恆溫器會在設定點上升前預熱。先前的特徵與輪數都在四月、九月選定，從沒有在冬季條件下選過。逐步的結果見表 \ref{tab:steps}。\\
+S22 & 九月預演的 MAE：室溫 0.9114$\to$0.8867；冷氣 2.6362$\to$2.5966；風扇 3.1693$\to$3.1396 & $-0.00848$ & 單一網路很依賴隨機種子（室溫 0.989--1.015，五個平均為 0.933）。這類降低變異數的改動，離線估計與平台幾乎一比一。\\
+S23 & 暖氣 MAE：截短歷史 1.2772$\to$1.2458（$-2.5\pct$）；低溫留出 4.411$\to$4.287（$-2.8\pct$） & $-0.00963$ & 讓神經網路輸出與樹模型相同的量，才能在取中位數之前逐量平均。暖氣一步就是 $-0.00806$，為事前估計的兩倍。\\
+S24 & 保留住宅的暖氣 MAE（五個$\to$十個網路）：盲測 1.9520$\to$1.9501；截短歷史的一至三月 2.2034$\to$2.2097。測試集的診斷：沒有冬季標籤的住宅，十二月啟動 logit 的種子間標準差為 1.27（模擬 0.64--0.93） & $-0.00522$ & 模擬量不出這項改善。對沒有冬季歷史的住宅，單次擬合本身就是誤差來源，可以直接在測試集上由種子間的差異看出來。三步都是改善，擬合數再加倍則持平；第一步的幅度可能含有種子的偶然（第 \ref{sec:limits} 節）。\\
+\end{longtable}}
+
+S21 至 S24 各由數次提交疊加而成，每次只加一項改動，因此分數差可以歸屬到單一改動。表 \ref{tab:steps} 列出這 16 次提交。其中冬季室溫的離線數字是不加修正量、只套用下限時的保留住宅 MAE：修正量與被評分的模擬誤差來自同一批資料，會把集成的差異吸收掉。定時循環下限在平台幾乎不變，依訓練資料的統計保留。11-29 另有五次提交沒有採用，其中兩項列在表 \ref{tab:rejected}。12-02 的另外兩次提交是第二個最終檔（1.46607），以及擬合數再加倍的版本（表 \ref{tab:rejected}）。
+{\small
+\begin{longtable}{@{}L{10mm}L{63mm}L{43mm}R{15mm}R{18mm}@{}}
+\lttitle{5}{tab:steps}{11-28 至 12-02 逐次提交的結果（每列在上一列之上疊加一項改動）}
+\toprule
+日期 & 疊加的改動 & 離線估計（MAE） & Public & 差\\
+\midrule
+\endfirsthead
+\toprule
+日期 & 疊加的改動 & 離線估計（MAE） & Public & 差\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+11-28 & 暖氣與風扇：預熱欄位與冬季選定的輪數，全部住宅 & 暖氣：隱藏二月 1.918$\to$1.877；盲測 2.004$\to$1.960 & 1.49844 & $-0.00619$\\
+11-28 & 室溫：66 戶改用四個寬度 512 的網路（十一、十二月） & 隱藏二月 0.7039$\to$0.6605 & 1.49782 & $-0.00062$\\
+11-28 & 風扇：66 戶的分類器 3 倍輪數與活動量權重 & 隱藏二月 1.7819$\to$1.7099 & 1.49293 & $-0.00489$\\
+11-28 & 風扇：兩戶風扇不運轉的住宅設為零（S21） & 依訓練紀錄判定 & 1.48889 & $-0.00404$\\
+11-28 & 風扇：三戶短歷史住宅的定時循環下限 & 定時水準在一至三個月後仍成立的比例 71--93\pct & 1.48893 & $+0.00004$\\
+\midrule
+11-30 & 十月室溫：$0.6$ 樹模型（三個種子）$+\,0.4$ 十個網路 $+\,0.5$ 倍修正量 & 九月預演 0.9114$\to$0.8867 & 1.48526 & $-0.00367$\\
+11-30 & 十月冷氣：$0.65$ hurdle $+\,0.35$ 十個網路 & 九月預演 2.6362$\to$2.5966 & 1.48414 & $-0.00112$\\
+11-30 & 十月風扇：預測有冷氣的列混入九個網路 & 九月預演 3.1693$\to$3.1396 & 1.48300 & $-0.00114$\\
+11-30 & 冬季室溫（134 戶）：四個網路，權重 0.35 & 截短歷史 1.0284$\to$1.0049 & 1.48086 & $-0.00214$\\
+11-30 & 十月風扇：四狀態分類器混入五個神經分類器（S22） & 九月預演 3.1396$\to$3.1095 & 1.48041 & $-0.00045$\\
+\midrule
+12-01 & 十月冷氣：hurdle 混入五個神經 hurdle & 九月預演 2.5966$\to$2.5422 & 1.47924 & $-0.00117$\\
+12-01 & 暖氣（全部住宅與月份）：hurdle 混入五個神經 hurdle，風扇重新推導 & 截短歷史 1.2772$\to$1.2458；低溫留出 4.411$\to$4.287 & 1.47118 & $-0.00806$\\
+12-01 & 冬季室溫（134 戶）：十個網路，權重 0.5（S23） & 截短歷史 1.0049$\to$0.9830（權重 0.45 時） & 1.47078 & $-0.00040$\\
+\midrule
+12-02 & 暖氣：神經 hurdle 由五個增為十個 & 盲測 1.9520$\to$1.9501；截短歷史 2.2034$\to$2.2097 & 1.46700 & $-0.00378$\\
+12-02 & 暖氣：樹模型 hurdle 改為六次擬合的平均 & 隱藏二月：再改善 0.07\pct & 1.46653 & $-0.00047$\\
+12-02 & 暖氣：神經 hurdle 增為三十個（S24） & 沒有對應的模擬（模擬為十個網路） & \textbf{1.46556} & $-0.00097$\\
+\end{longtable}}
+
+
+{\small
+\begin{longtable}{@{}L{44mm}L{36mm}L{24mm}L{49mm}@{}}
+\lttitle{4}{tab:rejected}{沒有採用、但影響後續方向的實驗}
+\toprule
+變更 & 離線驗證 & Public 差 & 學到的事\\
+\midrule
+\endfirsthead
+\toprule
+變更 & 離線驗證 & Public 差 & 學到的事\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+換樹模型套件：以 XGBoost、CatBoost 學室溫殘差 & 四月 $+0.0192$；CatBoost 四月 $-0.0029$、九月 $+0.0044$ & 未提交 & 模型套件不是差異的來源。\\
+風扇改用神經網路預測整個分布（121 類） & 四月、九月 $-0.029$／$-0.078$；二月回溯 $+0.043$ & 未提交 & 開發月份的改善在跨季時消失；冬季回溯必須是必要門檻。\\
+各戶室溫偏差校正（用前一個月的誤差） & 四月 $+0.0032$；九月 $+0.0088$ & 未提交 & 各戶的偏差跨月不穩定（三月與八月的相關為 $-0.08$）。\\
+室溫修正量放大 1.6 倍；依歷史長度調整的修正模型 & 後者的保留住宅 MAE 較佳（0.9387） & $+0.01557$\newline $+0.00514$ & 原強度已接近最佳。模擬與真正的後加入住宅仍有落差。\\
+暖氣校準擴及有冬季標籤的 66 戶；這些住宅的 logit 加 0.3 & 部分冬季模擬的最佳值為 $+0.2$ 至 $+0.4$ & $+0.00292$\newline $+0.00095$ & 看過自己冬季的住宅不需要再校準；模擬的方向與平台相反。\\
+以被隱藏的春季月份調整十月（室溫修正模型；暖氣提高神經 hurdle 的比重） & 被隱藏的四月暖氣 1.0392$\to$1.0183 & $+0.00262$\newline $+0.00016$ & 春季不能代表秋季，兩次都不成立。十月只用九月預演調整。\\
+循環風扇的「最近設定」規則（七戶） & 訓練標籤：最近的狀態在 6--12 週後仍成立的比例，關閉 85--99.6\pct、定時 59--92\pct & $+0.00671$ & 規則覆寫了模型對不同輸入的合理反應（其中一戶在測試期處於設定點保持期間）。加上防護條件後只放入第二個最終檔。\\
+有冬季標籤住宅的風扇分類器輪數再加倍（6 倍）；其餘列 3 倍 & 部分冬季與截短歷史模擬略有改善 & $+0.00018$\newline $+0.00235$ & 變動集中在少數經常切換設定的住宅，Public 讀數不足以下結論。\\
+Huber 損失的單一模型（與原預測各半混合） & --- & 暖氣 $+0.00135$\newline 風扇 $+0.03143$ & 不如以分布建模的作法。\\
+室溫與冷氣也加入預熱欄位；室溫樹模型輪數 4 倍 & 改善不到 0.5\pct & 未提交 & 預熱訊號只對暖氣有用。\\
+暖氣的擬合數再加倍（五十個網路、十一次樹模型擬合） & 沒有對應的模擬 & $+0.00004$ & 平均的收益在三十個網路、六次擬合時已經用盡。\\
+\end{longtable}}
+
+\section{最終方案}\label{sec:solution}
+\subsection{整體架構}
+最終檔（S24）是四個目標各自的流程（表 \ref{tab:recipe}），共同的設計有三點：
+
+\noindent\begin{minipage}{\linewidth}
+\begin{enumerate}
+\item 每個目標的基礎都是 LightGBM。耗能使用 hurdle 模型，並取混合分布的中位數。
+\item 凡是只靠單一模型的地方，都與神經網路平均：室溫與冷氣平均點預測，暖氣、冷氣與風扇的分類器則平均機率與分位數。
+\item 依「住宅有沒有冬季標籤」與「月份是不是十月」使用不同的修正。十月距訓練期只有一個月，以九月預演調整；十一、十二月以季節位移的模擬修正；沒有冬季標籤的 134 戶另外加上校準與設備規則。
+\end{enumerate}
+\end{minipage}
+\begin{table}[!htb]
+\tabletitle{tab:recipe}{最終檔（S24）的配方}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{9mm}L{34mm}Y@{}}
+\toprule
+目標 & 住宅與月份 & 配方\\
+\midrule
+室溫 & 全部住宅，十月 & $0.6$ 樹模型集成 $+\,0.4$ 十個神經網路的平均 $+\,0.5$ 倍一個月前向修正量\\
+ & 有冬季標籤的 66 戶，十一、十二月 & $0.5$ 樹模型集成 $+\,0.5$ 四個寬度 512 網路的平均 $+\,0.75$ 倍修正量（盲測）\\
+ & 其餘 134 戶，十一、十二月 & $0.5$ 樹模型集成 $+\,0.5$ 十個網路的平均，加修正量（盲測與截短歷史），再套用下限 $H-1$°F\\
+\midrule
+冷氣 & 全部住宅，十月 & 樹模型與神經 hurdle 混合（$w_p=0.2$、$w_q=0.6$）；中位數為零則輸出零，否則 $0.65$ hurdle $+\,0.35$ 十個網路的平均\\
+ & 全部住宅，十一、十二月 & 樹模型 hurdle；中位數為零則輸出零，否則 $0.9$ 樹模型 $+\,0.1$ 單一網路\\
+\midrule
+暖氣 & 第一階段，全部 & 含預熱欄位的樹模型 hurdle（六次擬合的平均）與三十個神經 hurdle 的平均混合（$w_p=0.3$、$w_q=0.4$）\\
+ & 有冬季標籤的 66 戶 & 直接取混合分布的中位數\\
+ & 其餘 134 戶 & 第二階段校準啟動機率（十月用氣候校準）；五月以後加入者的 logit 再加 0.35（十月）或 0.7（十一、十二月）\\
+\midrule
+風扇 & 全部 & 四狀態分布與條件層（S11 的流程），以上述暖氣機率重新推導\\
+ & 有冬季標籤的 66 戶，十一、十二月 & 四狀態分類器 3 倍輪數；條件層的權重與預測的冷暖氣活動量成正比\\
+ & 其餘 134 戶 & 風扇跟隨暖氣；兩戶風扇不運轉的住宅為零；三戶短歷史住宅的定時循環下限\\
+ & 全部住宅，十月 & 四狀態分類器與五個神經分類器幾何混合；預測有冷氣且不在固定值的列，再混入九個網路的平均\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\subsection{共用的模型元件}
+\textbf{樹模型 hurdle 與混合分布的中位數。}設備沒有運轉時耗能為零。對耗能 $Y\geq0$，先以分類器估計 $p(x)=P(Y>0\mid x)$，再只用正值的列訓練 $\alpha\in\{0.1,0.3,0.5\}$ 的分位數回歸 $Q^+_\alpha(x)$（pinball loss）。MAE 的最佳點預測是條件中位數，而混合分布 $F_Y(y\mid x)=1-p+p\,F_+(y\mid x)$ 的中位數是
+\[
+\widehat m(x)=
+\begin{cases}
+0, & p(x)\leq0.5,\\[2pt]
+Q^+_{\,1-0.5/p(x)}(x), & p(x)>0.5,
+\end{cases}
+\]
+所需的分位數由三個分位數與端點 $(0,0)$ 線性內插。這比「運轉機率 $\times$ 正值平均」更符合評分指標：後者是期望值。
+
+\textbf{神經網路。}兩種網路的結構相同：住宅與排程的 embedding、三個隱藏層（寬度 256 或 512）、SiLU、LayerNorm 與 0.05 的 dropout；以 AdamW 訓練固定的 28 個 epoch，不依驗證分數提早停止。
+\begin{itemize}
+\item \textbf{四目標網路}：以原始單位的加權 MAE 同時學四個目標，室溫學的是相對於合成熱狀態的殘差。用於室溫、冷氣與十月風扇的點預測。
+\item \textbf{神經 hurdle}：輸出暖氣與冷氣各自的啟動 logit（二元交叉熵）與正值的 0.1／0.3／0.5 分位數（只在正值的列計算 pinball loss），可以再加上風扇四狀態的分類。每個輸出有住宅偏差項，訓練時 5\pct 的列遮蔽住宅編號，批次大小 4096。輸入是暖氣 hurdle 的 139 欄與預熱欄位。
+\end{itemize}
+
+\textbf{逐量混合。}樹模型與神經 hurdle 在取中位數\textbf{之前}混合，上橫線表示多個種子的平均：
+\[
+ \operatorname{logit}p=(1-w_p)\operatorname{logit}p_{\rm tree}+w_p\,\overline{z}_{\rm NN},\qquad
+ Q^+_\alpha=(1-w_q)\,Q^+_{\alpha,\rm tree}+w_q\,\overline{Q}^+_{\alpha,\rm NN}.
+\]
+風扇的四狀態分類器採幾何混合 $P\propto P_{\rm tree}^{\,1-w}P_{\rm NN}^{\,w}$。
+
+\textbf{第二階段模型（季節位移）。}對有冬季標籤的 66 戶，把第一階段只用四至九月重新擬合，再預測它們的一至三月（盲測），或把它們當成較晚加入、隱藏加入前的月份（截短歷史）。這樣就得到有真值可比對的外推誤差。第二階段再用不含住宅編號的小模型學這個誤差，並以保留住宅驗證：
+\begin{itemize}
+\item 室溫：L1 回歸學修正量 $g(x)$。輸入 16 欄：室外溫度與它的 48／336 步平均、冷暖設定點、小時、合成熱狀態、設定點變動、第一階段預測與它和設定點的差；對樹模型與神經網路的混合值學習時，再加一欄兩者預測的差。
+\item 暖氣：二元分類學校準後的啟動機率 $p'$。輸入是第一階段的 logit、正值分位數與相同的外生欄位；正值分位數不變。
+\end{itemize}
+
+\tabletitle{tab:params}{主要設定}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{38mm}Y@{}}
+\toprule
+成分 & 設定\\
+\midrule
+室溫樹模型 & L1 損失、學習率 0.04、127 葉、每葉至少 80 列；強化物理模型 2223 輪、熱動態殘差模型 1800 輪；各戶模型 15 葉、220 輪\\
+冷氣、暖氣、風扇的樹模型 & 學習率 0.05、63 葉、每葉至少 80 列。冷氣：分類器與三個分位數為 998／776／999／999 輪。暖氣：分類器 1000 輪，分位數為原輪數（91／299／538）的 8 倍。風扇四狀態：分類器 432 輪，五個分位數 448／1063／4140／2000／1599 輪\\
+第二階段的室溫修正模型 & L1 損失、學習率 0.03、15 葉、每葉至少 400 列、400 輪\\
+隨機種子 & LightGBM 固定為 20261008，並使用 deterministic 設定（暖氣 hurdle 另以種子 11--15 各擬合一次）；神經網路的種子是各腳本的命令列參數\\
+\bottomrule
+\end{tabularx}}\par\smallskip
+
+\subsection{室溫}
+第一階段的樹模型集成是 $25\pct$ 強化物理特徵模型加 $75\pct$ 熱動態殘差模型；有效標籤至少 672 筆（14 天）的住宅，再混入 $10\pct$ 只用該戶資料訓練的小模型。三組列的配方如下，$\overline T_{\rm NN}$ 是多個四目標網路的平均，$g$ 是第二階段的修正量。
+\begin{itemize}
+\item \textbf{十月（200 戶）：}$0.6\,T_{\rm tree}+0.4\,\overline T_{\rm NN}+0.5\,g_{\rm Sep}$。兩個樹模型各取三個種子的平均；十個網路為寬度 256 的四個與寬度 512 的六個；$g_{\rm Sep}$ 以九月預演的誤差訓練。
+\item \textbf{十一、十二月，有冬季標籤的 66 戶：}$0.5\,T_{\rm tree}+0.5\,\overline T_{\rm NN}+0.75\,g$。使用四個寬度 512 的網路：寬網路在同一個季節內較準（隱藏二月的 MAE 0.672 對 0.710），跨季節則較差，所以只用於看過冬季的住宅。
+\item \textbf{十一、十二月，其餘 134 戶：}$\max\{0.5\,T_{\rm tree}+0.5\,\overline T_{\rm NN}+g,\;H-1\}$。使用十個寬度 256 的網路；$g$ 由盲測與截短歷史兩種模擬一起訓練。下限的理由是恆溫器正常運作時，室溫不會長時間低於暖氣設定點 $H$；訓練真值違反下限的列約 4\pct。
+\end{itemize}
+
+\subsection{冷氣}
+樹模型 hurdle 使用 141 欄中移除年度 sin 的特徵。
+\begin{itemize}
+\item \textbf{十月：}hurdle 的機率與分位數先與五個神經 hurdle 混合（$w_p=0.2$、$w_q=0.6$），得到中位數 $m$。$m=0$ 時輸出 0，否則輸出 $0.65\,m+0.35\,\overline C_{\rm NN}$，後者是十個四目標網路的平均。
+\item \textbf{十一、十二月：}樹模型 hurdle 的中位數為 0 時輸出 0，否則輸出 $0.9\,m_{\rm tree}+0.1\,C_{\rm NN}$（單一網路）。冬季冷氣的 MAE 只有約 0.17，沒有再調整。
+\end{itemize}
+
+\subsection{暖氣}
+\begin{enumerate}
+\item \textbf{第一階段。}樹模型 hurdle 使用不含年度欄位的 139 欄與 8 個預熱欄位，分類器與三個分位數各取六個種子的平均；再與三十個神經 hurdle 的平均混合（$w_p=0.3$、$w_q=0.4$）。沒有冬季歷史的住宅，單次擬合之間的差異很大（十二月啟動 logit 的種子間標準差：神經 hurdle 1.27、樹模型 0.33），所以每個成分都取多次擬合的平均。
+\item \textbf{有冬季標籤的 66 戶}直接取混合分布的中位數。
+\item \textbf{其餘 134 戶}先以第二階段模型校準啟動機率。十一、十二月的校準模型以盲測訓練。十月的校準模型另外加入各戶的兩個氣候常態值（該戶測試期室外溫度的十二月平均與第四季第 5 百分位），訓練列擴大為盲測、截短歷史的全部隱藏月份與九月預演：只由第一季學到的校準分不出「寒冷地區的溫和日」與「溫和地區的寒冷日」，用在十月會高估。兩個校準模型都以含十個神經 hurdle 的模擬訓練，測試期只套用，不隨擬合數重新訓練。
+\item \textbf{五月以後才加入的 112 戶}，校準後的 logit 再加一個常數：十月 0.35，十一、十二月 0.7。最後同樣取混合分布的中位數。
+\end{enumerate}
+
+\subsection{風扇}
+風扇的預測是一個分布，最後才取中位數。流程依序如下。
+\begin{enumerate}
+\item \textbf{四狀態分布。}分類器預測 0／5／中間值／30 四個狀態（特徵含半小時相位），中間值另有 0.1 至 0.9 五個分位數。它與「零＋正值」的基礎 hurdle 以 $0.75:0.25$ 混合成一個分布 $F$。
+\item \textbf{條件層。}由訓練資料建立各戶的統計表，記錄冷暖氣耗能為某個水準時風扇的分布（三個固定值分開統計，其餘以風扇減去冷暖氣耗能的差表示）。查詢時對冷氣與暖氣的預測分布積分，得到機制分布 $F_{\rm mech}$，再依該戶的資料量混入：
+\[
+F_h=w_hF_{\rm mech}+(1-w_h)F,\qquad w_h=\frac{0.5\,n_h}{n_h+672},
+\]
+$n_h$ 是該戶冷氣、暖氣與風扇都有標籤的訓練列數。冷暖氣的分布來自前兩小節的最終機率，所以暖氣每次更新，風扇都重新推導。
+\item \textbf{有冬季標籤的 66 戶（十一、十二月）。}分類器的輪數改為 3 倍；條件層的權重改為與預測的活動量成正比，$w_{\rm row}=\min\{1.5\,w_h[1-(1-p_H)(1-p_C)],\,0.98\}$。沒有冷暖氣運轉的列因此幾乎只用四狀態分布。
+\item \textbf{其餘 134 戶：風扇跟隨暖氣。}訓練資料中約 83\pct 的住宅是強制送風：暖氣運轉時風扇必然運轉，風扇與暖氣耗能的比約為 1.05--1.12。含住宅編號的分類器只看過這些住宅的夏季，因此
+\[
+\widehat F\leftarrow\max\Bigl(\widehat F,\ \operatorname{median}\bigl\{(1-s\,p_H)\,\delta_0+s\,p_H\,F^{+}_{r}\bigr\}\Bigr),
+\]
+其中 $p_H$ 是暖氣的啟動機率，$F^+_r$ 是暖氣正值分位數乘上比值 $r$ 的分布。有 10 筆以上暖氣列、可判定為強制送風的 29 戶取 $s=0.97$、$r$ 為該戶的中位數；無法判定的住宅取 $s=1.0$、$r=1.07$；暖氣列顯示風扇不跟隨暖氣的住宅不套用。
+\item \textbf{少數住宅的規則。}兩戶依訓練紀錄判定為風扇不運轉（一戶有暖氣列而風扇全為零；另一戶從未開過冷氣，特徵與已知風扇全為零的住宅相同），在預測冷氣為零的列設為零。三戶歷史不到 30 天、閒置時固定運轉 5--12.5 分鐘（循環定時）的住宅，以該水準作為下限：訓練資料中新住宅的定時水準在一至三個月後仍成立的比例為 71--93\pct。
+\item \textbf{十月。}四狀態分類器與五個神經分類器幾何混合（$w=0.2$）；在預測有冷氣、而且預測值不是 0／5／30 的列，輸出 $0.6\,\widehat F+0.4\,\overline F_{\rm NN}$，後者是九個四目標網路的平均。
+\end{enumerate}
+
+\subsection{後處理與最終選擇}
+冷氣與暖氣裁切到 $[0,60]$、風扇裁切到 $[0,30]$，再取到最接近的 0.25 格點；室溫除了上述下限以外不裁切。每個提交檔在提交前檢查 883,200 列、ID 順序、數值有限、耗能範圍與格點。
+
+\noindent\begin{minipage}{\linewidth}
+\setlength{\parindent}{2em}平台允許勾選兩個最終檔，並以其中 Private 較佳者計分：
+\begin{itemize}
+\item \textbf{A：}Public 最佳的 S24（1.46556）。
+\item \textbf{B：}在 A 加上風扇修正（Public 1.46607）。其中 12 戶按條件採用最近的設定，另有一戶將循環定時視為關閉。修改依據為各戶的訓練標籤，效果尚無獨立驗證。
+\end{itemize}
+\end{minipage}
+
+「最近設定」規則處理的是訓練期間改過循環風扇設定的住宅：流程的每個成分都只看住宅編號、天氣與時鐘，沒有「最近」的概念，第四季的預測會回到天氣相近的舊月份。規則在住宅最後幾週的設定（關閉，或固定的分鐘數）與流程的預測有四成以上的列不符時，改用最近的設定，並且只處理設定點組合在參考期間出現過的列。B 只改風扇欄的 23,789 列。
+
+\section{策略與發現}\label{sec:findings}
+\begin{enumerate}
+\item \textbf{先讓預測對準評分指標。}MAE 的最佳點預測是條件中位數。耗能是「零」與「正值」的混合，風扇還有 5 與 30 兩個固定值；把這個結構建進模型（hurdle、三狀態、四狀態、先混合分布再取中位數），Public 由 1.873 降到 1.611。換模型套件或損失函數則沒有幫助。
+\item \textbf{驗證要長得像測試條件。}四月與九月的向前驗證適合開發一般性的改進，卻選不出在第四季有效的改動：S06 離線通過而平台變差；風扇的神經網路分布在開發月份改善、冬季回溯變差；反過來，移除年度欄位與預熱欄位在四月、九月看不出效果，在冬季才有效。原因在資料檢查時就看得到：測試期有 40.8\pct 的列低於 50°F，而且三分之二的住宅沒有冬季標籤。S12 之後改用表 \ref{tab:sims} 的模擬，各自對應測試期的一種條件。
+\item \textbf{外推的偏差可以量測，再用第二階段修正。}室溫（$-0.028$）與暖氣啟動機率（$-0.026$）是 S02 之後最大的兩步。第二階段模型不含住宅編號並以保留住宅驗證，學到的是「沒看過冬季的模型會怎麼錯」，而不是個別住宅的習慣。
+\item \textbf{比較不同群住宅的預測是否一致。}模擬只能使用有冬季標籤的 66 戶，看不到真正後加入住宅的問題。直接比較兩群住宅在相同條件下的預測統計，找到了風扇跟隨暖氣（$-0.016$）與後加入住宅的暖氣位移（$-0.009$）。
+\item \textbf{了解設備比調參數有用。}恆溫器會預熱（預熱欄位，$-0.006$）；強制送風的風扇跟著暖氣運轉；循環定時讓風扇固定在 5 分鐘。這些都來自逐戶檢視資料，不是自動搜尋的結果。
+\item \textbf{平均不同類別的模型。}單一神經網路的結果很依賴隨機種子。神經 hurdle 單獨使用不如樹模型（隱藏二月的暖氣 MAE 1.916 對 1.877），但對沒看過該季節的住宅，它的機率較準（log loss 0.242 對 0.268）；兩者逐量混合後，暖氣一步降低 0.008。同一個模型的多次擬合平均也有效：暖氣第一階段由五個網路與一次樹模型擬合，改為三十個網路與六次擬合，Public 再降 0.005，而模擬幾乎量不出差別（S24）。
+\item \textbf{離線估計反映到平台的比例，因改動的類型而異}（表 \ref{tab:transfer}）。以九月預演估計的十月改動幾乎一比一；由某個季節學到的偏差修正只會部分轉移；凡是涉及沒有冬季歷史住宅的改動，模擬都低估；被隱藏的春季月份不能用來調整十月。
+\item \textbf{Public 讀數能回答的問題有限。}只改動少數住宅的候選檔，Public 的變化不是約為預期的兩倍，就是零。最簡單的解釋是 Public 與 Private 依住宅切分。這是由候選檔的讀數歸納出的推測，沒有經過主辦單位證實，也沒有為了驗證它而提交刻意放入錯誤預測的檔案。因此小於約 0.001 的 Public 差值不作為依據，針對個別住宅的修正只依離線證據判斷，並優先尋找對所有住宅都成立的改進。
+\end{enumerate}
+\tabletitle{tab:transfer}{離線估計反映到 Public 的程度}
+{\small\noindent\begin{tabularx}{\linewidth}{@{}L{76mm}Y@{}}
+\toprule
+改動的類型 & 平台的改善相對於離線估計\\
+\midrule
+一般性的模型改進（暖氣的預熱欄位與輪數） & 約 0.9 倍\\
+多個模型或種子的平均（以九月預演估計的十月室溫與冷氣） & 約 1 倍\\
+神經 hurdle 與樹模型混合（暖氣） & 約為有冬季標籤住宅模擬的兩倍，接近截短歷史與低溫留出\\
+同一模型的多次擬合平均（暖氣第一階段） & 模擬幾乎為零（$\pm0.3\pct$），平台合計 $-0.0052$\\
+由第一季誤差學到的偏差修正（室溫） & 約六分之一至三分之一\\
+後加入住宅的水準（暖氣位移、風扇跟隨暖氣） & 模擬低估二至四倍\\
+以被隱藏的春季月份推論十月 & 兩次都不成立\\
+\bottomrule
+\end{tabularx}}\par\smallskip
+
+\section{限制}\label{sec:limits}
+\begin{itemize}
+\item 累計 77 次提交。除下一項的三個數值外，各項改動的作法與數值都先依離線證據固定，Public 讀數只決定各候選版本的採用與否。「讀數變差就不採用」的篩選重複多次，本身仍會使 Public 分數比 Private 樂觀。
+\item 有三個數值是在少數候選值之間依 Public 讀數選定的：後加入住宅十一、十二月的暖氣位移（模擬的最佳值約 0.4；依 0、0.4、0.9 三個讀數的二次擬合取 0.7）、同一位移在十月的值（0、0.35、0.7 三個讀數相差不到 0.0004，取 0.35），以及無法判定型態的住宅的風扇跟隨比例（由先驗值 0.85 改為 1.0）。依讀數推算，這三項選擇相對於原先的值在 Public 合計約 0.003；它們對 Private 是否同樣合適沒有獨立證據。
+\item 依第 \ref{sec:findings} 節的推測，Public 只涵蓋約一半的住宅。
+\item S24 的改善在模擬中量不出來，依據是測試集上的種子間差異。各步驟使用當時已訓練完成的全部擬合；是否繼續增加擬合數，是看到第一步的讀數之後才決定的。若平均的收益與擬合數的倒數成正比，由「十個增為三十個網路」的 $-0.00097$ 推算，「五個增為十個」應約為 $-0.0015$，實際是 $-0.00378$；多出的部分可能是原本五個種子的偶然，Private 上的改善可能較小。
+\item 所有模擬都由有冬季標籤的 66 戶與單一年份構成。沒有冬季歷史的住宅，個別的冬季水準仍然無法預測：若已知各戶的水準，暖氣 MAE 還可以再降約 0.19。
+\item 神經網路在 MPS 上訓練，固定種子但不保證在不同硬體上逐位元相同；各網路的預測已保存，作為重現的基準。
+\end{itemize}
+
+\clearpage
+\section{程式碼與重現方式}\label{sec:code}
+\subsection{專案資料夾}
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1,frame=lines,rulecolor=\color{rulegray},framesep=5pt,samepage=true]
+Competition/
+  README.md                 安裝、執行與檢查（S01、S02 的完整流程）
+  OPTIMIZATION.md           各輪的優化紀錄與全部 77 次提交
+  requirements*.txt         套件版本；requirements-lock.txt 為完整鎖定
+  ntu-115-1-ml-learning-tech-reg-game/    競賽資料 train.csv、test.csv
+  train_hvac.py             S01 基準
+  train_optimized.py        S02 的訓練與預測入口（配方 experiments/recipes/frozen_v4.json）
+  experiments/              S03 以後各輪的腳本（v6_*.py 至 v22_*.py），開頭說明用法
+    cache/                  特徵快取
+    results/                各輪保存的模型預測與模擬結果
+  optimized/                各輪的提交檔與同名 .json（參數、變動列數）
+    v22/                    最終檔 A；v22/bets/ 為最終檔 B
+  tests/                    特徵因果性、時間對齊與流程的測試
+  notes/                    本筆記的原始檔與提交紀錄的匯出
+\end{Verbatim}
+
+\subsection{環境}
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1,frame=lines,rulecolor=\color{rulegray},framesep=5pt]
+brew install libomp                      # 僅 macOS：LightGBM 需要 OpenMP
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements-lock.txt
+.venv/bin/python -m unittest discover -s tests -v     # 特徵與流程的檢查
+\end{Verbatim}
+在本機，LightGBM 與 PyTorch 必須在不同的行程中執行（同一個行程先後使用兩者會停住），所以樹模型與神經網路的腳本是分開的。
+
+\subsection{重現最終檔}
+流程是逐輪累積的。S02 由 \code{train_optimized.py} 產生；S03--S11 的風扇分布由 \code{predict_three_mass_candidate.py}、\code{v7_four_mass_candidate.py}、\code{v9_cdf_pool_candidate.py}、\code{v10_fan_half_hour_candidate.py} 與 \code{v10_conditional_confidence_candidate.py} 產生；S12--S22 由 \code{v13_*.py} 至 \code{v21_*.py} 產生，腳本清單在 \code{OPTIMIZATION.md}。各輪的模型預測與模擬結果保存在 \code{experiments/results/}。下列命令由這些保存的結果出發，依序得到 12-01 的三個檔（S23）、12-02 的最終檔 A（S24）與最終檔 B。
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=1,frame=lines,rulecolor=\color{rulegray},framesep=5pt]
+P=.venv/bin/python
+# 1. 神經 hurdle（PyTorch，單獨的行程）
+$P experiments/v21_nn_hurdle.py --sims blind trunc fsep --seeds 1 2 3
+$P experiments/v21_nn_hurdle.py --sims test --seeds 1 2 3 4 5
+$P experiments/v21_nn_hurdle.py --sims test --seeds 1 2 3 4 5 --fan
+# 2. 十月風扇分類器的混合機率；暖氣第一階段的混合與兩種第二階段校準
+$P experiments/v21_fan_clf_blend.py --w 0.2 --months 10 --seeds 1 2 3 4 5
+$P experiments/v21_heat_stage1_blend.py --seeds 1 2 3 \
+   --test-seeds 1 2 3 4 5 --wp 0.3 --wq 0.4
+$P experiments/v16_heat_recal_lead.py --stage1-tag _r2n --tag lead_r2n
+$P experiments/v16_heat_recal_lead.py --design v13 --train-sims blind \
+   --stage1-tag _r2n --tag v13design_lead_r2n
+# 3. 十月冷氣（基準為 S22）
+$P experiments/v21_october_cool.py --what build --wp 0.2 --wq 0.6 \
+   --configs w512_s1_fan w512_s2_fan w512_s3_fan w512_s4_fan w512_s5_fan \
+   --base optimized/v21/submission_v21b_F_october_clf_nn.csv \
+   --out optimized/v21/submission_v21c_C_october_nn_hurdle.csv
+# 4. 暖氣與風扇整條重建，寫入步驟 3 的檔案
+zsh experiments/v21_chain_hf.sh _r2n p_recal_lead_r2n_test.npy \
+   p_recal_v13design_lead_r2n_test.npy \
+   optimized/v21/submission_v21c_C_october_nn_hurdle.csv work_dir \
+   optimized/v21/submission_v21e_HF_nn_hurdle.csv \
+   "--fan-clf-file test_clf_nn_oct.npz --fan-clf-scale-rest 1"
+# 5. 冬季室溫（134 戶，十個網路）-> S23
+$P experiments/v21_t_noq1_ens.py --what build \
+   --base-seeds 11 12 13 --base-w 0.35 \
+   --net-seeds 11 12 13 14 15 16 17 18 19 --w 0.5 \
+   --base optimized/v21/submission_v21e_HF_nn_hurdle.csv \
+   --out optimized/v21/submission_v21f_T_noq1_nd_nn10_w50.csv
+# 6. 暖氣第一階段的多次擬合平均 -> 最終檔 A（S24）
+#    神經 hurdle：模擬補到種子 1-10，測試期補到種子 1-30
+$P experiments/v21_nn_hurdle.py --sims blind trunc fsep --seeds 4 5 6 7 8 9 10
+$P experiments/v21_nn_hurdle.py --sims test --seeds $(seq 6 30)
+#    兩種校準以十個網路的模擬重新訓練
+$P experiments/v21_heat_stage1_blend.py --seeds $(seq 1 10) --tag _r2n10
+$P experiments/v16_heat_recal_lead.py --stage1-tag _r2n10 --tag lead_r2n10
+$P experiments/v16_heat_recal_lead.py --design v13 --train-sims blind \
+   --stage1-tag _r2n10 --tag v13design_lead_r2n10
+#    測試期第一階段：樹模型六次擬合的平均，再與三十個網路混合
+$P experiments/v21_heat_bag.py --what test --seeds 11 12 13 14 15
+$P experiments/v22_heat_stage1_treebag.py --seeds 11 12 13 14 15 --tag _r2b
+$P experiments/v21_heat_stage1_blend.py --parts test --src-tag _r2b \
+   --test-seeds $(seq 1 30) --tag _r2bn30
+#    已訓練的校準模型套用到新的第一階段，再整條重建暖氣與風扇
+$P experiments/v22_heat_recal_apply.py --design climate \
+   --models-tag lead_r2n10 --stage1-tag _r2bn30 --out-tag lead_r2n10_on_r2bn30
+$P experiments/v22_heat_recal_apply.py --design v13 \
+   --models-tag v13design_lead_r2n10 --stage1-tag _r2bn30 \
+   --out-tag v13design_lead_r2n10_on_r2bn30
+zsh experiments/v21_chain_hf.sh _r2bn30 p_recal_lead_r2n10_on_r2bn30_test.npy \
+   p_recal_v13design_lead_r2n10_on_r2bn30_test.npy \
+   optimized/v21/submission_v21f_T_noq1_nd_nn10_w50.csv work_dir \
+   optimized/v22/submission_v22c_HF_tree_bag6_30nets.csv \
+   "--fan-clf-file test_clf_nn_oct.npz --fan-clf-scale-rest 1"
+# 7. 最終檔 B（最近設定規則 + 單一住宅的定時關閉）
+$P experiments/v19_fan_recency.py --what build --skip 190 \
+   --base optimized/v22/submission_v22c_HF_tree_bag6_30nets.csv --out tmp.csv
+$P experiments/v19_fan_recency.py --what build --off-days 10 --only 158 \
+   --base tmp.csv \
+   --out optimized/v22/bets/submission_v22c_bets_guarded_plus158.csv
+\end{Verbatim}
+
+\subsection{重現驗證}
+\begin{itemize}
+\item 建檔的腳本都先重建基準檔的對應欄位並要求相符，才寫入新值。步驟 4 於 2026-12-01 重新執行，輸出與已提交的檔案逐位元相同；步驟 5 重建基準配方的最大差為 $7.1\times10^{-15}$；步驟 6 最後的重建於 2026-12-02 重新執行，輸出與已提交的最終檔 A 逐位元相同。
+\item 每個提交檔旁的同名 \code{.json} 記錄參數、變動的列數與變動量。
+\item 樹模型使用固定種子與 deterministic 設定，保存的模型可以不重新訓練直接重播。神經網路重新訓練的結果可能與保存的預測有微小差異。
+\end{itemize}
+\note{最終檔 A 的 SHA-256：\newline\nolinkurl{7e7cec31f9f268dc27651e2ccc617776bd44def5dac87d31a150707bdccec150}\newline 最終檔 B 的 SHA-256：\newline\nolinkurl{c24a907c312b765f2e8b294bb13766e874e0c375cce4ff2cfc487e1a46821732}}
+
+\section*{參考與紀錄來源}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=1pt]\small
+\item 傅群，\textbf{機器學習的工程應用與技法}，實體課投影片：競賽筆記的要求與範例（第一次實體課第 17、30--32 頁）、資料與重現的規則（第 25--28 頁）。
+\item 競賽頁面的題目說明、資料欄位與 Evaluation；77 次提交的 Public 成績於 2026-12-02 以官方 Kaggle CLI 匯出（\code{notes/source/submissions_20261202.csv}）。
+\item 專案資料夾內的 \code{OPTIMIZATION.md} 與完整版筆記 \code{output/pdf/hvac_competition_notes.pdf}：各輪的細節、全部提交與沒有採用的方向。
+\end{enumerate}
+
+\section*{附錄：各紀錄的提交檔}
+路徑相對於專案資料夾 \code{Competition/}。A、B 是勾選的兩個最終檔。
+{\small
+\begin{longtable}{@{}L{17mm}L{122mm}R{18mm}@{}}
+\toprule
+紀錄 & 提交檔 & Public\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+S01 & \code{submission.csv} & 1.87264\\
+S02 & \code{submission_optimized.csv} & 1.65297\\
+S03 & \code{submission_three_mass_candidate.csv} & 1.64240\\
+S04 & \code{submission_v6_fan75.csv} & 1.64171\\
+S05 & \code{submission_v6_fan75_q5.csv} & 1.64135\\
+S06 & \code{submission_v6_fan75_capacity.csv} & 1.64255\\
+S07 & \code{submission_v6_capacity_q5.csv} & 1.64218\\
+S08 & \code{submission_v7_four_mass.csv} & 1.63132\\
+S09 & \code{submission_v9_cdf_pool.csv} & 1.62832\\
+S10 & \code{submission_v10_half_hour.csv} & 1.62705\\
+S11 & \code{submission_v10_conditional_confidence.csv} & 1.61065\\
+S12 & \code{optimized/v13/submission_v13_T_noannual_ensemble.csv} & 1.60887\\
+S13 & \code{optimized/v13/submission_v13_T_shift_all.csv} & 1.58081\\
+S14 & \code{optimized/v13/submission_v13_Tshift_C_cosonly.csv} & 1.58009\\
+S15 & \code{optimized/v13/submission_v13_best_H_recal_noq1.csv} & 1.55445\\
+S16 & \code{optimized/v13/submission_v13b_F_heat_coolcos.csv} & 1.53601\\
+S17 & \code{optimized/v13/submission_v13c_H07_F_late70.csv} & 1.52702\\
+S18 & \code{optimized/v13/submission_v13d_F_rule_FU_u100.csv} & 1.51079\\
+S19 & \code{optimized/v14/submission_v14_F_evidence.csv} & 1.50858\\
+S20 & \code{optimized/v15/submission_v15b_HF_oct_climate_s035.csv} & 1.50463\\
+S21 & \code{optimized/v16/submission_v17s4_HF_lead_r2_Fq1_T_q1nn_F_noac.csv} & 1.48889\\
+S22 & \code{optimized/v21/submission_v21b_F_october_clf_nn.csv} & 1.48041\\
+S23 & \code{optimized/v21/submission_v21f_T_noq1_nd_nn10_w50.csv} & 1.47078\\
+S24（A） & \code{optimized/v22/submission_v22c_HF_tree_bag6_30nets.csv} & 1.46556\\
+B & \code{optimized/v22/bets/submission_v22c_bets_guarded_plus158.csv} & 1.46607\\
+\end{longtable}}
+
+\end{document}
