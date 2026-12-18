@@ -5,6 +5,7 @@
 | 內容 | 位置 |
 | --- | --- |
 | 競賽報告 | [hvac_competition_report.pdf](hvac_competition_report.pdf)（LaTeX 原稿在 [report-source](report-source/)） |
+| 12/18 課堂分享 | [簡報 PDF](slides/hvac_sharing.pdf) |
 | 實驗程式與逐輪紀錄 | [reproduction/](reproduction/)、[OPTIMIZATION.md](reproduction/OPTIMIZATION.md) |
 | 重現兩份最終提交 | [重現指引](reproduction/README.md)：由官方資料與 [Release repro-v1](https://github.com/CdyTim630/mle-hvac-regression/releases/tag/repro-v1) 的模型輸出重建，並核對 SHA-256 |
 | 合成資料示範 | 下方「暖氣用量的季節驗證」 |
